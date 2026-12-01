@@ -83,41 +83,6 @@ window.cancelAnimationFrame = function () {};
 
 ---
 
-## Расширение: блокировка ассетов
-
-Если хочется срезать нагрузку ещё сильнее, можно дополнительно заблокировать загрузку картинок, звуков и WebGL-контекста. **Делайте это осторожно** — игра может проверять наличие ресурсов и падать в ошибку.
-
-```javascript
-// Блокировка загрузки картинок
-const RealImage = window.Image;
-window.Image = function () {
-    const img = new RealImage();
-    Object.defineProperty(img, 'src', {
-        set() {},
-        get() { return ''; }
-    });
-    return img;
-};
-
-// Блокировка звука
-HTMLMediaElement.prototype.play = function () {
-    return Promise.resolve();
-};
-
-// Отключение WebGL
-const origGetContext = HTMLCanvasElement.prototype.getContext;
-HTMLCanvasElement.prototype.getContext = function (type, ...args) {
-    if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
-        return null;
-    }
-    return origGetContext.call(this, type, ...args);
-};
-```
-
-Перед тем как ставить это на все аккаунты, протестируйте на одном.
-
----
-
 ## Совместимость
 
 | Браузер | Менеджер | Статус |
